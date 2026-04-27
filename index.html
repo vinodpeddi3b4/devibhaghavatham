@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Devi Bhagavatham - Day-wise Videos</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --surface-color: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-color: #ef4444;
+            --accent-glow: rgba(239, 68, 68, 0.3);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', 'Noto Sans Telugu', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 1rem;
+        }
+        header { text-align: center; padding: 1.5rem 0 1rem; }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle { color: var(--text-secondary); font-size: 0.95rem; }
+
+        /* Sticky Day Navigation */
+        .day-nav {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 0.6rem 0;
+            margin: 0 -1rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .day-nav-inner {
+            display: flex; gap: 0.4rem;
+            overflow-x: auto; padding: 0 1rem;
+            scrollbar-width: none;
+        }
+        .day-nav-inner::-webkit-scrollbar { display: none; }
+        .day-btn {
+            flex-shrink: 0;
+            padding: 0.35rem 0.7rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .day-btn:hover, .day-btn.active {
+            background: var(--accent-color);
+            color: #fff;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+        .days-grid { display: grid; gap: 0.75rem; }
+
+        /* Accordion Day Sections */
+        .day-section {
+            background: var(--surface-color);
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.05);
+            overflow: hidden;
+        }
+        .day-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 1rem 1.2rem;
+            cursor: pointer; user-select: none;
+            transition: background 0.2s;
+        }
+        .day-header:hover { background: rgba(255,255,255,0.03); }
+        .day-title {
+            font-size: 1.1rem; font-weight: 600; margin: 0;
+            display: flex; align-items: center; gap: 0.6rem;
+        }
+        .day-title .badge {
+            font-size: 0.65rem; padding: 0.15rem 0.5rem;
+            background: rgba(239,68,68,0.15); color: var(--accent-color);
+            border-radius: 10px; font-weight: 500;
+        }
+        .chevron {
+            width: 20px; height: 20px;
+            transition: transform 0.3s ease;
+            color: var(--text-secondary);
+        }
+        .day-section.open .chevron { transform: rotate(180deg); }
+        .day-body {
+            max-height: 0; overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+        .day-section.open .day-body { max-height: 2000px; }
+        .day-body-inner { padding: 0 1.2rem 1.2rem; }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+        .video-card {
+            background: rgba(255,255,255,0.02);
+            border-radius: 8px; overflow: hidden;
+            text-decoration: none; color: inherit;
+            transition: var(--transition);
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex; flex-direction: row;
+        }
+        .video-card:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(255,255,255,0.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .thumbnail-container {
+            position: relative; flex-shrink: 0;
+            width: 140px; min-height: 80px;
+            background: #000; overflow: hidden;
+        }
+        .thumbnail {
+            width: 100%; height: 100%;
+            object-fit: cover; transition: var(--transition);
+        }
+        .video-card:hover .thumbnail { transform: scale(1.05); }
+        .play-icon {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 36px; height: 36px;
+            background: rgba(239,68,68,0.9);
+            border-radius: 50%; display: flex;
+            align-items: center; justify-content: center;
+            opacity: 0; transition: var(--transition);
+        }
+        .play-icon::after {
+            content: ''; border-top: 6px solid transparent;
+            border-bottom: 6px solid transparent;
+            border-left: 10px solid white; margin-left: 3px;
+        }
+        .video-card:hover .play-icon { opacity: 1; }
+        .video-info {
+            padding: 0.7rem 0.8rem; display: flex;
+            flex-direction: column; justify-content: center;
+            min-width: 0;
+        }
+        .video-part {
+            font-size: 0.7rem; text-transform: uppercase;
+            color: var(--accent-color); font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+        .video-title {
+            font-size: 0.8rem; font-weight: 500;
+            line-height: 1.3;
+            display: -webkit-box; -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical; overflow: hidden;
+        }
+
+        /* Back to Top */
+        .back-top {
+            position: fixed; bottom: 1.5rem; right: 1.5rem;
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--accent-color); border: none;
+            color: #fff; font-size: 1.2rem; cursor: pointer;
+            box-shadow: 0 4px 15px var(--accent-glow);
+            opacity: 0; visibility: hidden;
+            transition: var(--transition); z-index: 200;
+        }
+        .back-top.show { opacity: 1; visibility: visible; }
+
+        /* Expand/Collapse All */
+        .controls { text-align: center; margin-bottom: 1rem; }
+        .ctrl-btn {
+            padding: 0.4rem 1rem; border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: transparent; color: var(--text-secondary);
+            font-size: 0.8rem; font-family: inherit;
+            cursor: pointer; margin: 0 0.25rem;
+            transition: var(--transition);
+        }
+        .ctrl-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+
+        /* Tablet+ */
+        @media (min-width: 600px) {
+            body { padding: 2rem; }
+            h1 { font-size: 2.2rem; }
+            .day-nav { margin: 0 -2rem 2rem; }
+            .day-nav-inner { padding: 0 2rem; }
+            .days-grid { gap: 1rem; }
+            .thumbnail-container { width: 180px; }
+            .videos-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+            .video-title { font-size: 0.85rem; }
+        }
+
+        /* Desktop */
+        @media (min-width: 1024px) {
+            .thumbnail-container { width: 200px; }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Devi Bhagavatham</h1>
+        <p class="subtitle">Day-wise videos from Sri Sri Sri Adithya Parasri Swamy</p>
+    </header>
+    <nav class="day-nav" id="dayNav"><div class="day-nav-inner" id="dayNavInner"></div></nav>
+    <div class="container">
+        <div class="controls">
+            <button class="ctrl-btn" onclick="toggleAll(true)">▼ Expand All</button>
+            <button class="ctrl-btn" onclick="toggleAll(false)">▲ Collapse All</button>
+        </div>
+        <div class="days-grid">
+
+            <section class="day-section">
+                <h2 class="day-title">Day 1</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=VfYvRk9Ce9I" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/VfYvRk9Ce9I/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">సంపూర్ణ దేవీభాగవత పురాణం Day,1
+                                ,🚩🙏🚩@srisrisriadithyaparasriswamy</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 2</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=rJBQW41TJ7I" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/rJBQW41TJ7I/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">సంపూర్ణదేవీ భాగవతం Day,2
+                                🚩🙏🚩@srisrisriadithyaparasriswamy</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 3</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=-V17THDQRM0" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/-V17THDQRM0/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">సంపూర్ణ శ్రీమద్దేవి భాగవతం
+                                Day,3🚩🙏🚩@srisrisriadithyaparasriswamy</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 4</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=FspMd-z96o8" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/FspMd-z96o8/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">సంపూర్ణ శ్రీమద్ దేవీభాగవతం Day
+                                4,🚩🙏🚩@srisrisriadithyaparasriswamy</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 5</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=Qye0pyrnOlU" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/Qye0pyrnOlU/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">సంపూర్ణ శ్రీమద్ దేవీ భాగవతం day
+                                5🚩🙏🚩@srisrisriadithyaparasriswamy </span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 6</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=BjBNLXb7_OY" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/BjBNLXb7_OY/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">Dr. SRI SRI SRI ADITHYA PARASRI SWAMY is live🚩🙏🚩 సంపూర్ణ
+                                శ్రీమద్ దేవీ భాగవతము Day 6.</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 7</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=2UyMmLo-TQ0" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/2UyMmLo-TQ0/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">Dr. SRI SRI SRI ADITHYA PARASRI SWAMY is live🙏🚩🙏Sampurna devi
+                                bhagavatam.day 7.</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 8</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=hLjKefNNgN4" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/hLjKefNNgN4/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">Dr. SRI SRI SRI ADITHYA PARASRI SWAMY is live!🚩🙏🚩sampurna devi
+                                bhagavatam ,day 8.</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 9</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=9SsZFWbLlGY" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/9SsZFWbLlGY/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">సంపూర్ణ శ్రీమద్ దేవీభాగవతము 🚩🙏🚩day
+                                9.@srisrisriadithyaparasriswamy </span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 10</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=hlFUd7j2D_g" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/hlFUd7j2D_g/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">devi bhagavatam Day 10 </span>
+                        </div>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=fX0rWH0gxBc" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/fX0rWH0gxBc/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 2</span>
+                            <span class="video-title">దేవి భాగవతం day 10🚩🙏🚩@srisrisriadithyaparasriswamy </span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 11</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=S1l7O6gneO4" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/S1l7O6gneO4/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">devi bhagavatam Day 11 🚩 Dr. sri sri sri adithya parasri swamy 🙏
+                                🚩🕉</span>
+                        </div>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=UGAYGVG6okY" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/UGAYGVG6okY/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 2</span>
+                            <span class="video-title">devi bhagavatam Day 11🚩 Dr. Sri Sri Sri Adithya parasri swamy
+                                🚩🙏🕉️</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 12</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=vRiqX9QLYbo" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/vRiqX9QLYbo/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">devi bhagavatam Day 12🚩 Sri sri sri adithya parasri swamy
+                                🚩🙏🕉</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 13</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=MSaZj4msGog" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/MSaZj4msGog/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">devi bhagavatam Day
+                                13🚩🙏🕉🚩#hinduisumlezenddrsrisrisriadithyaparasriswamy </span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 14</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=2y6q9eds7d4" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/2y6q9eds7d4/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">devi bhagavatam Day 14🚩🕉🙏 Dr. Sri sri sri adithya parasri swamy
+                                🚩🕉🙏 part 02</span>
+                        </div>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=cqyvzqZBKlg" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/cqyvzqZBKlg/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 2</span>
+                            <span class="video-title">devi bhagavatam Day 14🚩🙏🕉 Dr .Sri sri sri adithya parasri swamy
+                                🚩🙏🕉 day 04 </span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 15</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=2bWGXudigjI" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/2bWGXudigjI/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">దేవి భాగవతం day 15🚩🙏🕉️ Dr. Sri Sri Sri adithya parasri swamy
+                                🚩🕉🙏</span>
+                        </div>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=aJe6HYLGFcs" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/aJe6HYLGFcs/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 2</span>
+                            <span class="video-title">దేవి భాగవతం day 15🚩🙏🕉️ Dr. Sri sri sri adithya parasri swamy
+                                🚩🕉🙏</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 16</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=cVpoq8w0XU0" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/cVpoq8w0XU0/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">Devi bhagavatam Day 16🙏🚩🕉 Dr. Sri sri sri adithya parasri swamy
+                                🙏🚩🕉</span>
+                        </div>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=6QZ39ABrw6E" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/6QZ39ABrw6E/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 2</span>
+                            <span class="video-title">Devi bhagavatam Day 16🚩🙏🕉
+                                #hinduisumlezenddrsrisrisriadithyaparasriswamy </span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 17</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=pGBvCFI6LgY" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/pGBvCFI6LgY/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">Devi bhagavatam Day,17.🚩🙏🚩🕉🚩 Dr. Sri sri sri Ambaathraya
+                                kshetram bijwar 🙏🕉🚩</span>
+                        </div>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=b6RkMAKHq04" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/b6RkMAKHq04/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 2</span>
+                            <span class="video-title">devi bagavatham day
+                                17🚩🙏🚩#hinduisumlezenddrsrisrisriadithyaparasriswamy </span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 18</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=ph7u4EGE0Ns" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/ph7u4EGE0Ns/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">Devi bhagavatam day 18
+                                🚩🙏🚩#hinduisumlezenddrsrisrisriadithyaparasriswamy </span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 20</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=eq8FmrDoQ14" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/eq8FmrDoQ14/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">Devi bagavatam day 20🙏🚩🕉️ Dr. Sri sri sri Ambaathraya kshetram
+                                bijwar 🕉🙏🚩</span>
+                        </div>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=DzmsRm3MblQ" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/DzmsRm3MblQ/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 2</span>
+                            <span class="video-title">devi bagavatam day 20 🙏🕉🚩 Dr.sri sri sri adithya parasri swamy
+                                🙏🚩🕉</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 21</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=pW-BUE1RZ8E" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/pW-BUE1RZ8E/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">Devi bagavatam day 21🙏🚩🕉️ Dr. Sri Sri Sri Ambaathraya kshethram
+                                Bijwar 🚩🙏🕉️</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 22</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=JSYnEa5OQPI" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/JSYnEa5OQPI/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">Devi Bhagavatam day 22 🙏🚩🕉️ sri sri sri Ambaathraya kshetram
+                                bijwar 🚩🙏🕉</span>
+                        </div>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=Z9fGIhomdQc" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/Z9fGIhomdQc/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 2</span>
+                            <span class="video-title">Devi Bhagavatam day 22 🙏🚩🕉️ sri sri sri Ambaathraya kshetram
+                                bijwar 🚩🙏🕉</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 23</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=xsc8o54hs-E" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/xsc8o54hs-E/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">Dr. SRI SRI SRI ADITHYA PARASRI SWAMY is live🚩🙏🚩 Sampurna devi
+                                bhagavatam day 23.</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 24</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=iO_ovgdAiWU" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/iO_ovgdAiWU/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">Devi bhagavatam Day 24 🕉🚩🙏 sri sri sri Ambaathraya kshetram
+                                bijwar 🕉🚩🙏</span>
+                        </div>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=fyQCPj7Oikk" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/fyQCPj7Oikk/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 2</span>
+                            <span class="video-title">Know the truth, follow the Dharma and walk in it, be happy beings
+                                🙌🕉🚩devi bhagavatam Day 24🚩🕉🙏</span>
+                        </div>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=z9w_wdVS6Sw" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/z9w_wdVS6Sw/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 3</span>
+                            <span class="video-title">దేవి భాగవతం డే 24 🙏🚩🕉️ sri sri sri Ambaathraya kshetram bijwar
+                                🕉 🚩 🙏 </span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 25</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=iZJVfSYvLBM" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/iZJVfSYvLBM/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">దేవి భాగవతం day 25 🙏🚩🕉️. Dr. sri sri sri adithya parasri swamy
+                                🚩🙏🕉️</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 26</h2>
+                <div class="videos-grid">
+                    <a href="https://youtube.com/watch?v=lNuNStBBbbI" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/lNuNStBBbbI/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">Devi bagavatam day 26 🙏🕉️🚩</span>
+                        </div>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=JbDuIbSoRao" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/JbDuIbSoRao/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 2</span>
+                            <span class="video-title">Devi bagavatam day 26 🚩🙏🕉️</span>
+                        </div>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=J-W1tZ00L6c" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/J-W1tZ00L6c/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 3</span>
+                            <span class="video-title">Devi bagavatam day 26 🚩🙏🕉️ Sri Sri Sri Ambaathraya kshethram
+                                Bijwar 🚩🙏🕉️</span>
+                        </div>
+                    </a>
+                    <a href="https://youtube.com/watch?v=zRpAnqRlW6U" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/zRpAnqRlW6U/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 4</span>
+                            <span class="video-title">Devi bagavatam day 26🚩🙏🕉️ sri Sri Sri Ambaathraya kshethram
+                                🚩🙏🕉️</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 27</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=8VWkjN2ppvE" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/8VWkjN2ppvE/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">Devi bhagavatam Day 27th 🚩🙏🕉 sri sri sri Ambaathraya kshetram
+                                bijwar 🕉 🚩 🙏 </span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 28</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=LNgrPkyXsLY" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/LNgrPkyXsLY/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">దేవి భాగవతం 28 🕉🚩🙏 sri sri sri Ambaathraya kshetram bijwar 🕉
+                                🚩 🙏 </span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 30</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=UG-ULdaWN8A" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/UG-ULdaWN8A/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">sri devi bagavatam day 30 🙏🚩🕉</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 31</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=IpgmjuZ4Cuo" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/IpgmjuZ4Cuo/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">Devi bagawatham Part
+                                31🚩🙏🚩#hinduisumlezenddrsrisrisriadithyaparasriswamy </span>
+                        </div>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=URKCWGHRUJI" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/URKCWGHRUJI/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 2</span>
+                            <span class="video-title">Dr. SRI SRI SRI ADITHYA PARASRI SWAMY is live🚩🙏🚩devi bhagavatam
+                                part 31.,</span>
+                        </div>
+                    </a>
+                    <a href="https://www.youtube.com/shorts/siP19ZMbDDY" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/siP19ZMbDDY/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 3</span>
+                            <span class="video-title">July 31, 2025 🙏🚩🙏Sampurna devi bhagavatam.</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 32</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=nvHcM_12FQ0" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/nvHcM_12FQ0/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">Devi bagawatham part 32🚩🙏🚩#thegreatsrisrisriambaathrayakshetram
+                            </span>
+                        </div>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=dZDYTkGdUn0" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/dZDYTkGdUn0/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 2</span>
+                            <span class="video-title">Dr. SRI SRI SRI ADITHYA PARASRI SWAMY is live. Devi bagawatham
+                                32🚩🙏🚩🕉️🚩</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <section class="day-section">
+                <h2 class="day-title">Day 33</h2>
+                <div class="videos-grid">
+                    <a href="https://www.youtube.com/watch?v=nXg3ckwCzis" target="_blank" class="video-card">
+                        <div class="thumbnail-container">
+                            <img src="https://img.youtube.com/vi/nXg3ckwCzis/mqdefault.jpg" alt="Thumbnail"
+                                class="thumbnail" loading="lazy">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="video-info">
+                            <span class="video-part">Part 1</span>
+                            <span class="video-title">Dr. SRI SRI SRI ADITHYA PARASRI SWAMY is live. Devi bagawatham
+                                33🚩🙏🚩#9701295482#9492472550 </span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+        </div>
+    </div>
+    <button class="back-top" id="backTop" onclick="window.scrollTo({top:0})" aria-label="Back to top">↑</button>
+    <script>
+    (function(){
+        // Wrap each day-section with accordion behavior
+        document.querySelectorAll('.day-section').forEach(function(sec){
+            var title = sec.querySelector('.day-title');
+            if(!title) return;
+            var titleText = title.textContent.trim();
+            // Count videos
+            var count = sec.querySelectorAll('.video-card').length;
+            // Create header wrapper
+            var header = document.createElement('div');
+            header.className = 'day-header';
+            header.innerHTML = '<h2 class="day-title">' + titleText +
+                ' <span class="badge">' + count + ' video' + (count>1?'s':'') + '</span></h2>' +
+                '<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>';
+            // Wrap videos-grid in day-body
+            var grid = sec.querySelector('.videos-grid');
+            var body = document.createElement('div');
+            body.className = 'day-body';
+            var inner = document.createElement('div');
+            inner.className = 'day-body-inner';
+            inner.appendChild(grid);
+            body.appendChild(inner);
+            // Remove old title and rebuild
+            title.remove();
+            sec.prepend(body);
+            sec.prepend(header);
+            // Click to toggle
+            header.addEventListener('click', function(){
+                sec.classList.toggle('open');
+            });
+        });
+
+        // Build day navigation
+        var navInner = document.getElementById('dayNavInner');
+        document.querySelectorAll('.day-section').forEach(function(sec, i){
+            var h2 = sec.querySelector('.day-title');
+            if(!h2) return;
+            var label = h2.childNodes[0].textContent.trim();
+            sec.id = 'day-' + i;
+            var btn = document.createElement('button');
+            btn.className = 'day-btn';
+            btn.textContent = label;
+            btn.addEventListener('click', function(){
+                sec.scrollIntoView({behavior:'smooth', block:'start'});
+                if(!sec.classList.contains('open')) sec.classList.add('open');
+            });
+            navInner.appendChild(btn);
+        });
+
+        // Back to top
+        var backTop = document.getElementById('backTop');
+        window.addEventListener('scroll', function(){
+            backTop.classList.toggle('show', window.scrollY > 400);
+        });
+    })();
+
+    function toggleAll(open){
+        document.querySelectorAll('.day-section').forEach(function(s){
+            if(open) s.classList.add('open');
+            else s.classList.remove('open');
+        });
+    }
+    </script>
+</body>
+
+</html>
